@@ -13,6 +13,8 @@ struct AppView: View {
     @State var authManager = AuthManager(service: FirebaseAuthService())
     @State var userManager = UserManager(service: FirestoreUserService())
     @State var avatarManager = AvatarManager(service: FirestoreAvatarService(), imageService: FirebaseImageGenerationService())
+    // TODO: Switch to FirestoreChatService (chat plan step 11)
+    @State var chatManager = ChatManager(service: MockChatService())
     
     @State private var didStart = false
     
@@ -30,6 +32,7 @@ struct AppView: View {
         .environment(authManager)
         .environment(userManager)
         .environment(avatarManager)
+        .environment(chatManager)
         .preferredColorScheme(appState.isDarkMode ? .dark : .light)
         .task {
             guard !didStart else { return }
@@ -53,7 +56,8 @@ struct AppView: View {
         appState: AppState(showTabBar: true),
         authManager: AuthManager(service: MockAuthService()),
         userManager: UserManager(service: MockUserService()),
-        avatarManager: AvatarManager(service: MockAvatarService(), imageService: MockImageGenerationService())
+        avatarManager: AvatarManager(service: MockAvatarService(), imageService: MockImageGenerationService()),
+        chatManager: ChatManager(service: MockChatService())
     )
     
 }
@@ -62,5 +66,7 @@ struct AppView: View {
         appState: AppState(showTabBar: false),
         authManager: AuthManager(service: MockAuthService()),
         userManager: UserManager(service: MockUserService()),
-        avatarManager: AvatarManager(service: MockAvatarService(), imageService: MockImageGenerationService())    )
+        avatarManager: AvatarManager(service: MockAvatarService(), imageService: MockImageGenerationService()),
+        chatManager: ChatManager(service: MockChatService())
+    )
 }

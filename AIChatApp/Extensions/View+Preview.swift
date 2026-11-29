@@ -14,6 +14,7 @@ extension View {
             .environment(AuthManager.mockSignedIn)
             .environment(UserManager.mock)
             .environment(AvatarManager.mock)
+            .environment(ChatManager.mock)
     }
 }
 #endif
