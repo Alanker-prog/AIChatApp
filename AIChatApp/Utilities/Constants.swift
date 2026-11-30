@@ -14,4 +14,3 @@ enum Constants {
     static let termsOfServiceUrl = "https://claude.ai/new"
     static let privacyPolicyUrl = "https://claude.ai/new"
 }
-

@@ -75,7 +75,7 @@ struct ChatRowCellView: View {
             ChatRowCellView(imageName: nil)
             ChatRowCellView(headline: nil)
             ChatRowCellView(subheadline: nil, hasNewMessage: true)
-            ChatRowCellView(headline: nil,subheadline: nil, hasNewMessage: true)
+            ChatRowCellView(headline: nil, subheadline: nil, hasNewMessage: true)
         }
         .padding()
     }

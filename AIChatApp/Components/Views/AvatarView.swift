@@ -11,7 +11,7 @@ struct AvatarView: View {
 
     let imageURL: String?
     let fallbackText: String?
-    var fallbackIcon: String? = nil
+    var fallbackIcon: String?
     var size: CGFloat = 40
     var backgroundColor: Color = .gray.opacity(0.3)
 
