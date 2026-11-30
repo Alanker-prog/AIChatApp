@@ -29,10 +29,16 @@ extension ChatModel {
 }
 
 extension ChatModel {
+    static func chatID(userID: String, avatarID: String) -> String {
+        "\(userID)_\(avatarID)"
+    }
+}
+
+extension ChatModel {
     
     static let mocks: [ChatModel] = [
         ChatModel(
-            id: "mock_chat_1",
+            id: ChatModel.chatID(userID: "mock_user_123", avatarID: "avatar_1"),
             userID: "mock_user_123",
             avatarID: "avatar_1",
             createdAt: .now,
@@ -40,7 +46,7 @@ extension ChatModel {
             lastMessageText: "Hello AI"
         ),
         ChatModel(
-            id: "mock_chat_2",
+            id: ChatModel.chatID(userID: "mock_user_123", avatarID: "avatar_2"),
             userID: "mock_user_123",
             avatarID: "avatar_2",
             createdAt: .distantPast,
@@ -48,7 +54,7 @@ extension ChatModel {
             lastMessageText: nil
         ),
         ChatModel(
-            id: "mock_chat_3",
+            id: ChatModel.chatID(userID: "mock_user_123", avatarID: "avatar_3"),
             userID: "mock_user_123",
             avatarID: "avatar_3",
             createdAt: .distantPast,
@@ -56,7 +62,7 @@ extension ChatModel {
             lastMessageText: "Last message"
         ),
         ChatModel(
-            id: "mock_chat_4",
+            id: ChatModel.chatID(userID: "mock_user_123", avatarID: "avatar_4"),
             userID: "mock_user_123",
             avatarID: "avatar_4",
             createdAt: .now,
@@ -64,7 +70,7 @@ extension ChatModel {
             lastMessageText: nil
         ),
         ChatModel(
-            id: "mock_chat_5",
+            id: ChatModel.chatID(userID: "mock_user_123", avatarID: "avatar_5"),
             userID: "user_1",
             avatarID: "avatar_5",
             createdAt: .now,

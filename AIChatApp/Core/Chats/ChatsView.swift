@@ -27,7 +27,7 @@ struct ChatsView: View {
             .listStyle(.plain)
             .navigationDestination(for: ChatModel.self) { chat in
                 let avatar = allAvatars.first(where: { $0.id == chat.avatarID }) ?? .mock
-                ChatView(chat: chat, avatar: avatar)
+                ChatView(avatar: avatar)
             }
             .navigationDestination(for: AvatarModel.self) { avatar in
                 AvatarProfileView(avatar: avatar)

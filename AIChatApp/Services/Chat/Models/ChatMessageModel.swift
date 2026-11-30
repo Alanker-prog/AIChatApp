@@ -49,15 +49,15 @@ extension ChatMessageModel {
     static let mocks: [ChatMessageModel] = [
         ChatMessageModel(
             id: "mock_message_1",
-            chatID: "mock_chat_1",
+            chatID: ChatModel.chatID(userID:"mock_user_123", avatarID:  "avatar_1"),
             role: .user,
-            text: "Hello have are you?",
+            text: "Hello how are you?",
             createdAt: .now,
-            status: .sending
+            status: .sent
         ),
         ChatMessageModel(
             id: "mock_message_2",
-            chatID: "mock_chat_1",
+            chatID: ChatModel.chatID(userID:"mock_user_123", avatarID:  "avatar_1"),
             role: .assistant,
             text: "Hi! I am Alfa, an alien dancing in the space!",
             createdAt: .now,
@@ -65,23 +65,23 @@ extension ChatMessageModel {
         ),
         ChatMessageModel(
             id: "mock_message_3",
-            chatID: "mock_chat_1",
+            chatID: ChatModel.chatID(userID:"mock_user_123", avatarID:  "avatar_1"),
             role: .user,
-            text: "Who buid the pyramids?",
+            text: "Who built the pyramids?",
             createdAt: .now,
-            status: .sending
+            status: .sent
         ),
         ChatMessageModel(
             id: "mock_message_4",
-            chatID: "mock_chat_1",
+            chatID: ChatModel.chatID(userID:"mock_user_123", avatarID:  "avatar_1"),
             role: .assistant,
-            text: "The pyramids built by the Egyptians",
+            text: "The pyramids were built by the Egyptians",
             createdAt: .now,
             status: .sent
         ),
         ChatMessageModel(
             id: "mock_message_5",
-            chatID: "mock_chat_1",
+            chatID: ChatModel.chatID(userID:"mock_user_123", avatarID:  "avatar_1"),
             role: .user,
             text: "Where is Mount Fuji?",
             createdAt: .now,

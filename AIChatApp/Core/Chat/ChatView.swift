@@ -9,7 +9,8 @@ import SwiftUI
 
 struct ChatView: View {
     
-    let chat: ChatModel    // 👈 какой чат открыли
+    @Environment(AuthManager.self) private var authManager
+    
     let avatar: AvatarModel  // 👈 Фото и Ник собеседника этого чата
     private let fieldCornerRadius: CGFloat = 30
     private let horizontalPadding: CGFloat = 12
@@ -66,8 +67,9 @@ struct ChatView: View {
     }
     
     private func loadMessages() {
-        // пока фильтруем моки по chatID; позже — запрос к сервису
-        chatMessages = ChatMessageModel.mocks.filter { $0.chatID == chat.id }
+        guard let uid = authManager.currentUser?.uid else { return }
+        let chatID = ChatModel.chatID(userID: uid, avatarID: avatar.id)
+        chatMessages = ChatMessageModel.mocks.filter { $0.chatID == chatID }
     }
     
     private func onRetryPressed(_ message: ChatMessageModel) {
@@ -76,12 +78,14 @@ struct ChatView: View {
     }
     
     private func onSendMessagePressed() {
-        let newMessageText = textFieldText.trimmingCharacters(in: .whitespaces)
+        guard let uid = authManager.currentUser?.uid else { return }
+        let chatID = ChatModel.chatID(userID: uid, avatarID: avatar.id)
+        let newMessageText = textFieldText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !newMessageText.isEmpty else { return }
         
         let message = ChatMessageModel(
             id: UUID().uuidString,
-            chatID: chat.id,
+            chatID: chatID,
             role: .user,
             text: newMessageText,
             createdAt: .now,
@@ -114,7 +118,7 @@ struct ChatView: View {
                     .stroke(Color(.separator), lineWidth: 1)   // обводка
             }
             .overlay(alignment: .trailing) {
-                if !textFieldText.trimmingCharacters(in: .whitespaces).isEmpty {
+                if !textFieldText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Button {
                         onSendMessagePressed()
                     } label: {
@@ -131,7 +135,8 @@ struct ChatView: View {
 
 #Preview {
     NavigationStack {
-        ChatView(chat: .mock, avatar: .mock)
+        ChatView(avatar: .mock)
+            .previewEnvironment()
     }
     .preferredColorScheme(.dark)
 }
