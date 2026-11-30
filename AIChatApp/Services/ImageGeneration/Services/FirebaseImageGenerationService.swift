@@ -6,11 +6,11 @@
 //
 import FirebaseFunctions
 
-private struct Request: Encodable {
+nonisolated private struct Request: Encodable {
     let description: String
 }
 
-private struct Response: Decodable {
+nonisolated private struct Response: Decodable {
     let imageURL: String
 }
 
