@@ -10,6 +10,7 @@ import SwiftUI
 struct ChatView: View {
     
     @Environment(AuthManager.self) private var authManager
+    @Environment(ChatManager.self) private var chatManager
     
     let avatar: AvatarModel  // 👈 Фото и Ник собеседника этого чата
     private let fieldCornerRadius: CGFloat = 30
@@ -61,15 +62,22 @@ struct ChatView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarVisibility(.hidden, for: .tabBar)
-        .onAppear {
-            loadMessages()
+        .task {
+             await listenToMessages()
         }
     }
     
-    private func loadMessages() {
+    private func listenToMessages() async {
         guard let uid = authManager.currentUser?.uid else { return }
         let chatID = ChatModel.chatID(userID: uid, avatarID: avatar.id)
-        chatMessages = ChatMessageModel.mocks.filter { $0.chatID == chatID }
+
+        do {
+            for try await messages in chatManager.streamMessages(chatID: chatID) {
+                chatMessages = messages
+            }
+        } catch  {
+            print("Error load messages: \(error)")
+        }
     }
     
     private func onRetryPressed(_ message: ChatMessageModel) {
@@ -77,23 +85,16 @@ struct ChatView: View {
         // TODO: подключить реальную переотправку через сервис/ViewModel
     }
     
-    private func onSendMessagePressed() {
-        guard let uid = authManager.currentUser?.uid else { return }
-        let chatID = ChatModel.chatID(userID: uid, avatarID: avatar.id)
-        let newMessageText = textFieldText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !newMessageText.isEmpty else { return }
-        
-        let message = ChatMessageModel(
-            id: UUID().uuidString,
-            chatID: chatID,
-            role: .user,
-            text: newMessageText,
-            createdAt: .now,
-            status: .sent
-        )
-        
-        chatMessages.append(message)
+    private func onSendMessagePressed() async {
+        let text = textFieldText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
         textFieldText = ""
+        
+        do {
+            try await chatManager.sendMessage(avatarID: avatar.id, text: text)
+        } catch  {
+            print("Error send messages: \(error)")
+        }
     }
     
     private func scrollToBottom(proxi: ScrollViewProxy) {
@@ -120,7 +121,7 @@ struct ChatView: View {
             .overlay(alignment: .trailing) {
                 if !textFieldText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Button {
-                        onSendMessagePressed()
+                        Task { await onSendMessagePressed() }
                     } label: {
                         Image(systemName: "arrow.up.circle.fill")
                             .font(.largeTitle)
