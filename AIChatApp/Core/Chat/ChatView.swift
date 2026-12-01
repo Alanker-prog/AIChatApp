@@ -17,6 +17,7 @@ struct ChatView: View {
     private let horizontalPadding: CGFloat = 12
     
     @State private var chatMessages: [ChatMessageModel] = []
+    @State private var pendingMessages: [ChatMessageModel] = []
     @State private var textFieldText: String = ""
     
     var body: some View {
@@ -24,7 +25,7 @@ struct ChatView: View {
             ScrollViewReader(content: { proxi in
                 ScrollView {
                     LazyVStack(spacing: 8) {
-                        ForEach(chatMessages) { message in
+                        ForEach(chatMessages + pendingMessages) { message in
                             ChatBubbleView(message: message) {
                                 onRetryPressed(message)
                             }
@@ -88,11 +89,27 @@ struct ChatView: View {
     private func onSendMessagePressed() async {
         let text = textFieldText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        guard let uid = authManager.currentUser?.uid else { return }
         textFieldText = ""
+        let chatID = ChatModel.chatID(userID: uid, avatarID: avatar.id)
+        
+        let pending = ChatMessageModel(
+            id: UUID().uuidString,
+            chatID: chatID,
+            role: .user,
+            text: text,
+            createdAt: .now,
+            status: .sending
+        )
+        pendingMessages.append(pending)
         
         do {
             try await chatManager.sendMessage(avatarID: avatar.id, text: text)
+            pendingMessages.removeAll { $0.id == pending.id }
         } catch  {
+            if let index = pendingMessages.firstIndex(where: { $0.id == pending.id }) {
+                pendingMessages[index].status = .failed
+            }
             print("Error send messages: \(error)")
         }
     }
@@ -137,6 +154,15 @@ struct ChatView: View {
 #Preview {
     NavigationStack {
         ChatView(avatar: .mock)
+            .previewEnvironment()
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Slow + error") {
+    NavigationStack {
+        ChatView(avatar: .mock)
+            .environment(ChatManager(service: MockChatService(delay: 2, showError: true)))
             .previewEnvironment()
     }
     .preferredColorScheme(.dark)
