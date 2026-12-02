@@ -44,12 +44,23 @@ struct AvatarProfileView: View {
         .listStyle(.plain)
         .ignoresSafeArea(edges: .top)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarVisibility(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom) {
+                NavigationLink {
+                    ChatView(avatar: avatar)
+                } label: {
+                    Text("Start chat")
+                        .callToActionButton()
+                }
+                .padding()
+            }
     }
 }
 
 #Preview {
     NavigationStack {
         AvatarProfileView(avatar: .mock)
-            .preferredColorScheme(.dark)
     }
+    .previewEnvironment()
+    .preferredColorScheme(.dark)
 }
