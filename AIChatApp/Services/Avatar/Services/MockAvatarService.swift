@@ -52,6 +52,13 @@ struct MockAvatarService: AvatarServiceProtocol {
         return avatars.filter { $0.authorID == authorID }
     }
     
+    func getAvatar(id: String) async throws -> AvatarModel? {
+        try await simulateRequest()
+        
+        return avatars.first(where: { $0.id == id })
+    }
+
+    
     func getPopularAvatars() async throws -> [AvatarModel] {
         try await simulateRequest()
         return avatars.sorted { $0.clickCount > $1.clickCount }
