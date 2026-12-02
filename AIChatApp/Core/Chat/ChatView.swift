@@ -16,18 +16,20 @@ struct ChatView: View {
     private let fieldCornerRadius: CGFloat = 30
     private let horizontalPadding: CGFloat = 12
     
+    @FocusState private var isTextFieldFocused: Bool
     @State private var chatMessages: [ChatMessageModel] = []
     @State private var pendingMessages: [ChatMessageModel] = []
     @State private var textFieldText: String = ""
+    private var allMessages: [ChatMessageModel] { chatMessages + pendingMessages }
     
     var body: some View {
         VStack(spacing: 0) {
-            ScrollViewReader(content: { proxi in
+            ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 8) {
-                        ForEach(chatMessages + pendingMessages) { message in
+                        ForEach(allMessages) { message in
                             ChatBubbleView(message: message) {
-                                onRetryPressed(message)
+                                Task { await onRetryPressed(message) }
                             }
                             .id(message.id)
                         }
@@ -37,19 +39,21 @@ struct ChatView: View {
                 }
                 .padding(.bottom, 14)
                 .defaultScrollAnchor(.bottom)
-                .onChange(of: chatMessages.count) {
-                    scrollToBottom(proxi: proxi)
+                .scrollDismissesKeyboard(.interactively)
+                .onTapGesture { isTextFieldFocused = false }
+                .onChange(of: allMessages.count) {
+                    scrollToBottom(proxy: proxy)
                 }
                 .onAppear {
-                    scrollToBottom(proxi: proxi)
+                    scrollToBottom(proxy: proxy)
                 }
-            })
+            }
             
             textFieldSection
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                NavigationLink( value: avatar) {
+                NavigationLink(value: avatar) {
                     HStack(spacing: 8) {
                         Text(avatar.name)
                         AvatarView(
@@ -64,33 +68,25 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarVisibility(.hidden, for: .tabBar)
         .task {
-             await listenToMessages()
+            await listenToMessages()
         }
     }
     
     private func listenToMessages() async {
         guard let uid = authManager.currentUser?.uid else { return }
         let chatID = ChatModel.chatID(userID: uid, avatarID: avatar.id)
-
+        
         do {
             for try await messages in chatManager.streamMessages(chatID: chatID) {
                 chatMessages = messages
             }
-        } catch  {
+        } catch {
             print("Error load messages: \(error)")
         }
     }
     
-    private func onRetryPressed(_ message: ChatMessageModel) {
-        print("Retry pressed for message: \(message.id)")
-        // TODO: подключить реальную переотправку через сервис/ViewModel
-    }
-    
-    private func onSendMessagePressed() async {
-        let text = textFieldText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+    private func send(text: String) async {
         guard let uid = authManager.currentUser?.uid else { return }
-        textFieldText = ""
         let chatID = ChatModel.chatID(userID: uid, avatarID: avatar.id)
         
         let pending = ChatMessageModel(
@@ -106,7 +102,7 @@ struct ChatView: View {
         do {
             try await chatManager.sendMessage(avatarID: avatar.id, text: text)
             pendingMessages.removeAll { $0.id == pending.id }
-        } catch  {
+        } catch {
             if let index = pendingMessages.firstIndex(where: { $0.id == pending.id }) {
                 pendingMessages[index].status = .failed
             }
@@ -114,11 +110,23 @@ struct ChatView: View {
         }
     }
     
-    private func scrollToBottom(proxi: ScrollViewProxy) {
-        guard let lastMessage = chatMessages.last else { return }
+    private func onRetryPressed(_ message: ChatMessageModel) async {
+        pendingMessages.removeAll { $0.id == message.id }
+        await send(text: message.text)
+    }
+    
+    private func onSendMessagePressed() async {
+        let text = textFieldText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        textFieldText = ""
+        await send(text: text)
+    }
+    
+    private func scrollToBottom(proxy: ScrollViewProxy) {
+        guard let lastMessage = allMessages.last else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             withAnimation(.easeOut(duration: 0.25)) {
-                proxi.scrollTo(lastMessage.id, anchor: .bottom)
+                proxy.scrollTo(lastMessage.id, anchor: .bottom)
             }
         }
     }
@@ -148,6 +156,7 @@ struct ChatView: View {
                 }
             }
             .padding(.horizontal, horizontalPadding)
+            .focused($isTextFieldFocused)
     }
 }
 
