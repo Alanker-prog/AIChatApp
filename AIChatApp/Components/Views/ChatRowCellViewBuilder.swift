@@ -12,23 +12,18 @@ struct ChatRowCellViewBuilder: View {
     var currentUserId: String = "1"
     var chat: ChatModel = .mock
     var getAvatar: () async -> AvatarModel?
-    var getLastChatMessage: () async -> ChatMessageModel?
 
     @State private var avatar: AvatarModel?
-    @State private var lastChatMessage: ChatMessageModel?
 
     var body: some View {
         ChatRowCellView(
             imageName: avatar?.profileImageURL,
             headline: avatar?.name,
-            subheadline: lastChatMessage?.text,
+            subheadline: chat.lastMessageText,
             hasNewMessage: hasNewChat
         )
         .task {
             avatar = await getAvatar()
-        }
-        .task {
-            lastChatMessage = await getLastChatMessage()
         }
     }
     
@@ -45,8 +40,7 @@ struct ChatRowCellViewBuilder: View {
         VStack {
             ChatRowCellViewBuilder(
                 chat: .mock,
-                getAvatar: { .mock },
-                getLastChatMessage: { .mock }
+                getAvatar: { .mock }
             )
         }
         .padding()

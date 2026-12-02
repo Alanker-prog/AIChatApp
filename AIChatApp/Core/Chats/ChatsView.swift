@@ -69,9 +69,6 @@ struct ChatsView: View {
                 chat: chat,
                 getAvatar: {
                     allAvatars.first(where: { $0.id == chat.avatarID }) ?? .mock
-                },
-                getLastChatMessage: {
-                    return .mock
                 }
             )
             .anyButton(.highlight) {
