@@ -8,8 +8,12 @@
 import SwiftUI
 
 struct ChatsView: View {
+    
+    @Environment(AuthManager.self) private var authManager
+    @Environment(AvatarManager.self) private var avatarManager
+    @Environment(ChatManager.self) private var chatManager
 
-    @State private var chats: [ChatModel] = ChatModel.mocks
+    @State private var chats: [ChatModel] = []
     @State private var allAvatars: [AvatarModel] = AvatarModel.mocks
     // TODO: сделать «недавние» наполняемыми — при заходе в чат добавлять аватар собеседника в начало recentAvatars (без дублей, обрезать до ~10)
     @State private var recentAvatars: [AvatarModel] = AvatarModel.mocks
@@ -25,6 +29,7 @@ struct ChatsView: View {
             }
             .navigationTitle("Chats")
             .listStyle(.plain)
+            .task { await loadChats() }
             .navigationDestination(for: ChatModel.self) { chat in
                 let avatar = allAvatars.first(where: { $0.id == chat.avatarID }) ?? .mock
                 ChatView(avatar: avatar)
@@ -68,7 +73,7 @@ struct ChatsView: View {
                 currentUserId: chat.userID,
                 chat: chat,
                 getAvatar: {
-                    allAvatars.first(where: { $0.id == chat.avatarID }) ?? .mock
+                    try? await avatarManager.getAvatar(id: chat.avatarID)
                 }
             )
             .anyButton(.highlight) {
@@ -83,15 +88,25 @@ struct ChatsView: View {
     }
     
     private func onAvatarPressed(_ avatar: AvatarModel) {
-        // ищем чат с этим аватаром
         if let chat = chats.first(where: { $0.avatarID == avatar.id }) {
             path.append(chat)
         }
         // TODO: если чата нет — создать новый чат с этим аватаром
     }
+    
+    private func loadChats() async {
+        guard let uid = authManager.currentUser?.uid else { return }
+        
+        do {
+            chats = try await chatManager.getChats(userID: uid)
+        } catch {
+            print("Error load chats: \(error)")
+        }
+    }
 }
 
 #Preview {
     ChatsView()
+        .previewEnvironment()
         .preferredColorScheme(.dark)
 }
