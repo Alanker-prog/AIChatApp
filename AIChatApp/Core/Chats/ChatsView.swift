@@ -14,7 +14,7 @@ struct ChatsView: View {
     @Environment(ChatManager.self) private var chatManager
 
     @State private var chats: [ChatModel] = []
-    @State private var allAvatars: [AvatarModel] = AvatarModel.mocks
+    @State private var avatars: [String: AvatarModel] = [:]
     // TODO: сделать «недавние» наполняемыми — при заходе в чат добавлять аватар собеседника в начало recentAvatars (без дублей, обрезать до ~10)
     @State private var recentAvatars: [AvatarModel] = AvatarModel.mocks
     @State private var path = NavigationPath()   // стек навигации
@@ -31,8 +31,17 @@ struct ChatsView: View {
             .listStyle(.plain)
             .task { await loadChats() }
             .navigationDestination(for: ChatModel.self) { chat in
-                let avatar = allAvatars.first(where: { $0.id == chat.avatarID }) ?? .mock
-                ChatView(avatar: avatar)
+                if let avatar = avatars[chat.avatarID] {
+                    ChatView(avatar: avatar)
+                } else {
+                    ContentUnavailableView(
+                        "Avatar unavailable",
+                        systemImage: "person.crop.circle.badge.xmark",
+                        description: Text("This avatar was deleted by its author.")
+                    )
+                    
+                }
+                
             }
             .navigationDestination(for: AvatarModel.self) { avatar in
                 AvatarProfileView(avatar: avatar)
@@ -73,7 +82,13 @@ struct ChatsView: View {
                 currentUserId: chat.userID,
                 chat: chat,
                 getAvatar: {
-                    try? await avatarManager.getAvatar(id: chat.avatarID)
+                 guard let avatar = try? await avatarManager.getAvatar(
+                    id: chat.avatarID
+                 ) else {
+                     return nil
+                 }
+                    avatars[chat.avatarID] = avatar
+                    return avatar
                 }
             )
             .anyButton(.highlight) {
