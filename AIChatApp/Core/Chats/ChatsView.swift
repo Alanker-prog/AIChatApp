@@ -29,7 +29,9 @@ struct ChatsView: View {
             }
             .navigationTitle("Chats")
             .listStyle(.plain)
-            .task { await loadChats() }
+            .task(id: authManager.currentUser?.uid) {
+                await loadChats()
+            }
             .navigationDestination(for: ChatModel.self) { chat in
                 if let avatar = avatars[chat.avatarID] {
                     ChatView(avatar: avatar)
