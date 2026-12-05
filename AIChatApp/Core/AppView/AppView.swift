@@ -13,8 +13,7 @@ struct AppView: View {
     @State var authManager = AuthManager(service: FirebaseAuthService())
     @State var userManager = UserManager(service: FirestoreUserService())
     @State var avatarManager = AvatarManager(service: FirestoreAvatarService(), imageService: FirebaseImageGenerationService())
-    // TODO: Switch to FirestoreChatService (chat plan step 11)
-    @State var chatManager = ChatManager(service: MockChatService())
+    @State var chatManager = ChatManager(service: FirestoreChatService())
     
     @State private var didStart = false
     
