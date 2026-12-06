@@ -53,9 +53,6 @@ class AvatarManager {
         return try await service.getAvatar(id: id)
     }
     
-    func incrementClickCount(avatarID: String) async throws {
-        try await service.incrementClickCount(avatarID: avatarID)
-    }
 }
 
 #if DEBUG

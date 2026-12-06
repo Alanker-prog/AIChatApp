@@ -15,5 +15,4 @@ protocol AvatarServiceProtocol: Sendable {
     func getPopularAvatars() async throws -> [AvatarModel]
     func saveAvatar(_ avatar: AvatarModel) async throws
     func deleteAvatar(avatarID: String) async throws
-    func incrementClickCount(avatarID: String) async throws
 }

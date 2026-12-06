@@ -72,7 +72,4 @@ struct MockAvatarService: AvatarServiceProtocol {
         try await simulateRequest()
     }
     
-    func incrementClickCount(avatarID: String) async throws {
-        try await simulateRequest()
-    }
 }

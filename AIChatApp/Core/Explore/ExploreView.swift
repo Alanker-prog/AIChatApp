@@ -88,14 +88,6 @@ struct ExploreView: View {
     
     private func onAvatarPressed(_ avatar: AvatarModel) {
         selectedAvatar = avatar
-        // TODO: Move to "Start chat" when chat from profile is implemented
-        Task {
-            do {
-                try await avatarManager.incrementClickCount(avatarID: avatar.id)
-            } catch {
-                print("Failed to increment click count: \(error)")
-            }
-        }
     }
     
     private var featuredSection: some View {
