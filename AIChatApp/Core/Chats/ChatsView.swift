@@ -14,7 +14,6 @@ struct ChatsView: View {
     @Environment(ChatManager.self) private var chatManager
 
     @State private var chats: [ChatModel] = []
-    @State private var avatars: [String: AvatarModel] = [:]
     // TODO: сделать «недавние» наполняемыми — при заходе в чат добавлять аватар собеседника в начало recentAvatars (без дублей, обрезать до ~10)
     @State private var recentAvatars: [AvatarModel] = AvatarModel.mocks
     @State private var path = NavigationPath()   // стек навигации
@@ -33,17 +32,7 @@ struct ChatsView: View {
                 await loadChats()
             }
             .navigationDestination(for: ChatModel.self) { chat in
-                if let avatar = avatars[chat.avatarID] {
-                    ChatView(avatar: avatar)
-                } else {
-                    ContentUnavailableView(
-                        "Avatar unavailable",
-                        systemImage: "person.crop.circle.badge.xmark",
-                        description: Text("This avatar was deleted by its author.")
-                    )
-                    
-                }
-                
+                ChatDestinationView(avatarID: chat.avatarID)
             }
             .navigationDestination(for: AvatarModel.self) { avatar in
                 AvatarProfileView(avatar: avatar)
@@ -89,7 +78,6 @@ struct ChatsView: View {
                  ) else {
                      return nil
                  }
-                    avatars[chat.avatarID] = avatar
                     return avatar
                 }
             )
