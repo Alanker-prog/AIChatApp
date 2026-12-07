@@ -10,9 +10,10 @@ import SwiftUI
 struct OnboardingCompletedView: View {
     
     @Environment(AppState.self) private var appState
+    @Environment(UserManager.self) private var userManager
     
-    @State var isLoading: Bool = false
-    var selectedColor: Color 
+    @State private var isLoading: Bool = false
+    var selectedColor: Color
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -52,19 +53,21 @@ struct OnboardingCompletedView: View {
                     Text("Finish")
                 }
             }
-                .callToActionButton()
+            .callToActionButton()
         }
         .disabled(isLoading)
     }
     
-    func onFinishButtonPressed() {
+    private func onFinishButtonPressed() {
+        guard let hex = selectedColor.toHex() else { return }
         isLoading = true
-        
         Task {
-            try await Task.sleep(for: .seconds(3))
-           // try await appState.userService.updateUserProfile()
-            
-            appState.updateViewState(showTabBarView: true)
+            do {
+                try await userManager.completeOnboarding(profileColorHex: hex)
+                appState.updateViewState(showTabBarView: true)
+            } catch {
+                print("Failed to complete onboarding: \(error)")
+            }
             isLoading = false
         }
     }

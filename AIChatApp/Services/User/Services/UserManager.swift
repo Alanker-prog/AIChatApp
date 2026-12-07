@@ -62,6 +62,14 @@ class UserManager {
         try await service.saveUser(updatedUser)
     }
     
+    func completeOnboarding(profileColorHex: String) async throws {
+        guard let user = currentUser else {
+            throw UserManagerError.noCurrentUser
+        }
+        let updatedUser = user.completingOnboarding(profileColorHex: profileColorHex)
+        try await service.saveUser(updatedUser)
+    }
+    
     enum UserManagerError: LocalizedError {
         case noCurrentUser
         var errorDescription: String? {

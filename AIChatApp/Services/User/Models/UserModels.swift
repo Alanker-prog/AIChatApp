@@ -104,6 +104,20 @@ extension UserModel {
         )
     }
     
+    func completingOnboarding(profileColorHex: String) -> UserModel {
+        UserModel(
+            userID: userID,
+            isAnonymous: isAnonymous,
+            email: email,
+            creationDate: creationDate,
+            lastSignInDate: lastSignInDate,
+            didCompleteOnboarding: true,
+            profileImageURL: profileImageURL,
+            profileColorHex: profileColorHex,
+            displayName: displayName
+        )
+    }
+    
     static let mock = UserModel(
         userID: "mock_user_1",
         isAnonymous: true,
