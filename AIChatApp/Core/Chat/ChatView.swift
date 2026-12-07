@@ -10,6 +10,7 @@ import SwiftUI
 struct ChatView: View {
     
     @Environment(AuthManager.self) private var authManager
+    @Environment(UserManager.self) private var userManager
     @Environment(ChatManager.self) private var chatManager
     
     let avatar: AvatarModel  // 👈 Фото и Ник собеседника этого чата
@@ -22,13 +23,17 @@ struct ChatView: View {
     @State private var textFieldText: String = ""
     private var allMessages: [ChatMessageModel] { chatMessages + pendingMessages }
     
+    private var myBubbleColor: Color {
+        userManager.currentUser?.profileColor ?? .accent
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 8) {
                         ForEach(allMessages) { message in
-                            ChatBubbleView(message: message) {
+                            ChatBubbleView(message: message, myBubbleColor: myBubbleColor) {
                                 Task { await onRetryPressed(message) }
                             }
                             .id(message.id)

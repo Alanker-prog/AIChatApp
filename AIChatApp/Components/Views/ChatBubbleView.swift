@@ -10,6 +10,7 @@ import SwiftUI
 struct ChatBubbleView: View {
 
     let message: ChatMessageModel
+    var myBubbleColor: Color = .accent
     var onRetryPressed: (() -> Void)?
 
     var body: some View {
@@ -54,9 +55,10 @@ struct ChatBubbleView: View {
     }
     
     private var bubbleColor: Color {
-        message.isAIMessage ? Color(.secondarySystemBackground) : .blue
+        message.isAIMessage ? Color(.secondarySystemBackground) : myBubbleColor
     }
     
+    // TODO: white text is hard to read on light profile colors (yellow, mint) — choose text color by contrast
     private var textColor: Color {
         message.isAIMessage ? .primary : .white
     }
