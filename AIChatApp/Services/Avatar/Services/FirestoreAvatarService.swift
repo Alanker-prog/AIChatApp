@@ -36,7 +36,6 @@ struct FirestoreAvatarService: AvatarServiceProtocol {
         return try snapshot.data(as: AvatarModel.self)
     }
 
-    
     func getFeaturedAvatars() async throws -> [AvatarModel] {
         let snapshot = try await collection.order(by: "created_at", descending: true).limit(to: 20).getDocuments()
         

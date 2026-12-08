@@ -63,5 +63,3 @@ struct FirestoreChatService: ChatServiceProtocol {
     }
     
 }
-
-
