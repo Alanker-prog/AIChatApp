@@ -27,6 +27,10 @@ struct ChatView: View {
         userManager.currentUser?.profileColor ?? .accent
     }
     
+    private var isAvatarTyping: Bool {
+        pendingMessages.contains { $0.status == .sending }
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
@@ -38,6 +42,10 @@ struct ChatView: View {
                             }
                             .id(message.id)
                         }
+                        if isAvatarTyping {
+                            TypingIndicatorView()
+                                .id("typing")
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, horizontalPadding)
@@ -48,6 +56,11 @@ struct ChatView: View {
                 .onTapGesture { isTextFieldFocused = false }
                 .onChange(of: allMessages.count) {
                     scrollToBottom(proxy: proxy)
+                }
+                .onChange(of: isAvatarTyping) {
+                    if isAvatarTyping {
+                        withAnimation { proxy.scrollTo("typing", anchor: .bottom) }
+                    }
                 }
                 .onAppear {
                     scrollToBottom(proxy: proxy)
