@@ -31,6 +31,11 @@ struct ChatView: View {
         pendingMessages.contains { $0.status == .sending }
     }
     
+    private var draftKey: String? {
+        guard let uid = authManager.currentUser?.uid else { return nil }
+        return "draft_" + ChatModel.chatID(userID: uid, avatarID: avatar.id)
+    }
+    
     var body: some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
@@ -62,6 +67,7 @@ struct ChatView: View {
                         withAnimation { proxy.scrollTo("typing", anchor: .bottom) }
                     }
                 }
+                .onChange(of: textFieldText) { saveDraft() }
                 .onAppear {
                     scrollToBottom(proxy: proxy)
                 }
@@ -86,6 +92,7 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarVisibility(.hidden, for: .tabBar)
         .task {
+            loadDraft()
             await listenToMessages()
         }
     }
@@ -125,6 +132,21 @@ struct ChatView: View {
                 pendingMessages[index].status = .failed
             }
             print("Error send messages: \(error)")
+        }
+    }
+    
+    private func loadDraft() {
+        guard let draftKey else { return }
+        textFieldText = UserDefaults.standard.string(forKey: draftKey) ?? ""
+    }
+    
+    private func saveDraft() {
+        guard let draftKey else { return }
+        
+        if textFieldText.isEmpty {
+            UserDefaults.standard.removeObject(forKey: draftKey)
+        } else {
+            UserDefaults.standard.set(textFieldText, forKey: draftKey)
         }
     }
     
