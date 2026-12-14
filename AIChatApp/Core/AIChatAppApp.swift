@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 import FirebaseCore
 
 @main
@@ -17,6 +18,7 @@ struct AIChatAppApp: App {
         WindowGroup {
             AppView()
         }
+        .modelContainer(for: RecentAvatarEntity.self)
     }
 }
 

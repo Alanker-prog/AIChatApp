@@ -5,6 +5,7 @@
 //  Created by Алан Парастаев on 19.11.2026.
 //
 import SwiftUI
+import SwiftData
 
 #if DEBUG
 extension View {
@@ -15,6 +16,7 @@ extension View {
             .environment(UserManager.mock)
             .environment(AvatarManager.mock)
             .environment(ChatManager.mock)
+            .modelContainer(for: RecentAvatarEntity.self, inMemory: true)
     }
 }
 #endif
