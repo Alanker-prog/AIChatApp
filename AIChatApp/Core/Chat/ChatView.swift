@@ -6,8 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ChatView: View {
+    
+    @Environment(\.modelContext) private var modelContext
     
     @Environment(AuthManager.self) private var authManager
     @Environment(UserManager.self) private var userManager
@@ -92,8 +95,24 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarVisibility(.hidden, for: .tabBar)
         .task {
+            saveToRecents()
             loadDraft()
             await listenToMessages()
+        }
+    }
+    
+    private func saveToRecents() {
+        let avatarID = avatar.id
+        let descriptor = FetchDescriptor<RecentAvatarEntity>(
+            predicate: #Predicate { $0.avatarID == avatarID }
+        )
+        
+        if let existing = try? modelContext.fetch(descriptor).first {
+            existing.name = avatar.name
+            existing.profileImageURL = avatar.profileImageURL
+            existing.lastOpenedAt = .now
+        } else {
+            modelContext.insert(RecentAvatarEntity(avatar: avatar))
         }
     }
     
