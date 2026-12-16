@@ -12,6 +12,7 @@ struct CategoryListView: View {
     @Environment(AvatarManager.self) private var avatarManager
     
     @State private var avatars: [AvatarModel] = []
+    @State private var selectedAvatar: AvatarModel?
     @State private var isLoading: Bool = true
     @State private var alert: AnyAppAlert?
     
@@ -29,10 +30,16 @@ struct CategoryListView: View {
                         title: avatar.name,
                         subtitle: avatar.characterDescription
                     )
+                    .anyButton {
+                        onAvatarPressed(avatar)
+                    }
                 }
             }
         }
         .navigationTitle(category.rawValue.capitalized)
+        .navigationDestination(item: $selectedAvatar, destination: { avatar in
+            AvatarProfileView(avatar: avatar)
+        })
         .showCustomAlert(alert: $alert)
         .task {
             await loadAvatars()
@@ -46,6 +53,10 @@ struct CategoryListView: View {
             alert = .init(error: error)
         }
         isLoading = false
+    }
+    
+    private func onAvatarPressed(_ avatar: AvatarModel) {
+        selectedAvatar = avatar
     }
 }
 
