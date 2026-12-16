@@ -114,6 +114,7 @@ struct ChatView: View {
         } else {
             modelContext.insert(RecentAvatarEntity(avatar: avatar))
         }
+        try? modelContext.save()
     }
     
     private func listenToMessages() async {
