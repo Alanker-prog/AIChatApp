@@ -23,8 +23,10 @@ xcodebuild test -scheme "AIChatApp - Mock" -destination 'platform=iOS Simulator,
 | Scheme | Configuration | Bundle ID | Flags | Backend |
 |---|---|---|---|---|
 | AIChatApp - Mock | Mock | com.alanparastaev.AIChatApp.mock | DEBUG MOCK | mock services, Firebase not configured |
-| AIChatApp - Dev | Dev | com.alanparastaev.AIChatApp.dev | DEBUG DEV | Firebase via GoogleService-Info-Dev.plist |
+| AIChatApp - Dev | Debug | com.alanparastaev.AIChatApp.dev | DEBUG DEV | Firebase via GoogleService-Info-Dev.plist |
 | AIChatApp - Prod | Prod | com.alanparastaev.AIChatApp | none | Firebase via GoogleService-Info.plist |
+
+The Dev scheme's configuration is named `Debug` on purpose: Xcode's editor (live issues, autocomplete, `#if` dimming) evaluates code with the configuration named Debug, so without it `#if DEBUG` code looks inactive in the editor even though builds succeed.
 
 `BuildConfiguration.current` (Utilities) reads the flags. `AppView` picks mock services under `#if MOCK`. Both GoogleService plists are gitignored. Dev Settings sheet (ExploreView, info button) is shown in every build except Prod.
 
