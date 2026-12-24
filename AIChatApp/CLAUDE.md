@@ -12,11 +12,21 @@ Open and run via Xcode. There is no package manager (no SPM, CocoaPods, or Carth
 
 ```bash
 # Build from command line (adjust scheme/destination as needed)
-xcodebuild -scheme AIChatApp -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild -scheme "AIChatApp - Dev" -destination 'platform=iOS Simulator,name=iPhone 16'
 
 # Run tests
-xcodebuild test -scheme AIChatApp -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild test -scheme "AIChatApp - Mock" -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
+
+### Build configurations and schemes
+
+| Scheme | Configuration | Bundle ID | Flags | Backend |
+|---|---|---|---|---|
+| AIChatApp - Mock | Mock | com.alanparastaev.AIChatApp.mock | DEBUG MOCK | mock services, Firebase not configured |
+| AIChatApp - Dev | Dev | com.alanparastaev.AIChatApp.dev | DEBUG DEV | Firebase via GoogleService-Info-Dev.plist |
+| AIChatApp - Prod | Prod | com.alanparastaev.AIChatApp | none | Firebase via GoogleService-Info.plist |
+
+`BuildConfiguration.current` (Utilities) reads the flags. `AppView` picks mock services under `#if MOCK`. Both GoogleService plists are gitignored. Dev Settings sheet (ExploreView, info button) is shown in every build except Prod.
 
 ## Architecture
 

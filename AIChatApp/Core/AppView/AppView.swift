@@ -10,10 +10,17 @@ import SwiftUI
 struct AppView: View {
     
     @State var appState: AppState = AppState()
+#if MOCK
+    @State var authManager = AuthManager(service: MockAuthService(user: .mock(isAnonymous: true)))
+    @State var userManager = UserManager(service: MockUserService())
+    @State var avatarManager = AvatarManager(service: MockAvatarService(delay: 1), imageService: MockImageGenerationService())
+    @State var chatManager = ChatManager(service: MockChatService(delay: 1))
+#else
     @State var authManager = AuthManager(service: FirebaseAuthService())
     @State var userManager = UserManager(service: FirestoreUserService())
     @State var avatarManager = AvatarManager(service: FirestoreAvatarService(), imageService: FirebaseImageGenerationService())
     @State var chatManager = ChatManager(service: FirestoreChatService())
+#endif
     
     @State private var didStart = false
     
