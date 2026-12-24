@@ -12,6 +12,7 @@ struct ExploreView: View {
     @Environment(AvatarManager.self) private var avatarManager
 
     @State private var showCreateAvatar: Bool = false
+    @State private var showDevSettings: Bool = false
     @State private var isLoading: Bool = true
     @State private var loadFailed = false
     @State private var selectedCategory: AvatarCategory?
@@ -56,6 +57,9 @@ struct ExploreView: View {
             .sheet(isPresented: $showCreateAvatar, content: {
                 CreateAvatarView()
             })
+            .sheet(isPresented: $showDevSettings) {
+                DevSettingsView()
+            }
             .navigationDestination(item: $selectedCategory, destination: { category in
                 CategoryListView(category: category)
             })
@@ -63,6 +67,15 @@ struct ExploreView: View {
                 AvatarProfileView(avatar: avatar)
             })
             .toolbar {
+                if BuildConfiguration.current != .prod {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showDevSettings = true
+                        } label: {
+                            Image(systemName: "info.circle")
+                        }
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showCreateAvatar = true
