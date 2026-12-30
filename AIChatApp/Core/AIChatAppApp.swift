@@ -27,7 +27,8 @@ struct AIChatAppApp: App {
 }
 
 class AppDelegate: NSObject, UIApplicationDelegate {
-    var dependencies: Dependencies!
+    
+    private(set) var dependencies: Dependencies!
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions:
         [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
