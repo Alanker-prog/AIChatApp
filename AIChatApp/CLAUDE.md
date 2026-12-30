@@ -28,7 +28,7 @@ xcodebuild test -scheme "AIChatApp - Mock" -destination 'platform=iOS Simulator,
 
 The Dev scheme's configuration is named `Debug` on purpose: Xcode's editor (live issues, autocomplete, `#if` dimming) evaluates code with the configuration named Debug, so without it `#if DEBUG` code looks inactive in the editor even though builds succeed.
 
-`BuildConfiguration.current` (Utilities) reads the flags. `AppView` picks mock services under `#if MOCK`. Both GoogleService plists are gitignored. Dev Settings sheet (ExploreView, info button) is shown in every build except Prod.
+Composition root lives in `Core/AIChatAppApp.swift`: `AppDelegate` picks `BuildConfiguration` (`.mock(signedIn:)` / `.dev` / `.prod`) with one `#if`, calls `config.configure()` (Firebase with `GoogleService-Info-Dev.plist` or `GoogleService-Info-Prod.plist`, nothing for Mock), then builds `Dependencies(config:)`, which creates all managers. The `App` body injects them with `.environment`; `AppView` only reads them via `@Environment` (it still owns `AppState`). Both GoogleService plists are gitignored and excluded per config via `EXCLUDED_SOURCE_FILE_NAMES`. Dev Settings sheet (ExploreView, info button) is shown under `#if DEBUG` (Dev and Mock, not Prod).
 
 ## Architecture
 
