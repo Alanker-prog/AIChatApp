@@ -49,7 +49,6 @@ struct DevSettingsView: View {
     private var buildRows: [(String, String)] {
         let info = Bundle.main.infoDictionary
         return [
-            ("Configuration", BuildConfiguration.current.rawValue),
             ("Bundle ID", Bundle.main.bundleIdentifier ?? "-"),
             ("Version", info?["CFBundleShortVersionString"] as? String ?? "-"),
             ("Build", info?["CFBundleVersion"] as? String ?? "-")

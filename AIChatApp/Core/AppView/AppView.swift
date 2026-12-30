@@ -9,19 +9,10 @@ import SwiftUI
 
 struct AppView: View {
     
-    @State var appState: AppState = AppState()
-#if MOCK
-    @State var authManager = AuthManager(service: MockAuthService(user: .mock(isAnonymous: true)))
-    @State var userManager = UserManager(service: MockUserService())
-    @State var avatarManager = AvatarManager(service: MockAvatarService(delay: 1), imageService: MockImageGenerationService())
-    @State var chatManager = ChatManager(service: MockChatService(delay: 1))
-#else
-    @State var authManager = AuthManager(service: FirebaseAuthService())
-    @State var userManager = UserManager(service: FirestoreUserService())
-    @State var avatarManager = AvatarManager(service: FirestoreAvatarService(), imageService: FirebaseImageGenerationService())
-    @State var chatManager = ChatManager(service: FirestoreChatService())
-#endif
+    @Environment(AuthManager.self) private var authManager
+    @Environment(UserManager.self) private var userManager
     
+    @State var appState: AppState = AppState()
     @State private var didStart = false
     
     var body: some View {
@@ -35,10 +26,6 @@ struct AppView: View {
             }
         )
         .environment(appState)
-        .environment(authManager)
-        .environment(userManager)
-        .environment(avatarManager)
-        .environment(chatManager)
         .preferredColorScheme(appState.isDarkMode ? .dark : .light)
         .task {
             guard !didStart else { return }
@@ -58,21 +45,8 @@ struct AppView: View {
     }
 }
 #Preview("AppView - Tabbar") {
-    AppView(
-        appState: AppState(showTabBar: true),
-        authManager: AuthManager(service: MockAuthService()),
-        userManager: UserManager(service: MockUserService()),
-        avatarManager: AvatarManager(service: MockAvatarService(), imageService: MockImageGenerationService()),
-        chatManager: ChatManager(service: MockChatService())
-    )
-    
+    AppView(appState: AppState(showTabBar: true)).previewEnvironment()
 }
 #Preview("AppView - Onboarding") {
-    AppView(
-        appState: AppState(showTabBar: false),
-        authManager: AuthManager(service: MockAuthService()),
-        userManager: UserManager(service: MockUserService()),
-        avatarManager: AvatarManager(service: MockAvatarService(), imageService: MockImageGenerationService()),
-        chatManager: ChatManager(service: MockChatService())
-    )
+    AppView(appState: AppState(showTabBar: false)).previewEnvironment()
 }

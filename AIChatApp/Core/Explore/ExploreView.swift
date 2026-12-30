@@ -67,15 +67,15 @@ struct ExploreView: View {
                 AvatarProfileView(avatar: avatar)
             })
             .toolbar {
-                if BuildConfiguration.current != .prod {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            showDevSettings = true
-                        } label: {
-                            Image(systemName: "info.circle")
-                        }
+                #if DEBUG
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showDevSettings = true
+                    } label: {
+                        Image(systemName: "info.circle")
                     }
                 }
+                #endif
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showCreateAvatar = true
